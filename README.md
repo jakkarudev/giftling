@@ -1,0 +1,85 @@
+# Giftling
+
+Sends old Pokémon Mystery Gifts to your own Nintendo DS over Wi-Fi, and trades Pokémon with it, from your own computer.
+
+Nintendo's servers are gone, so this app stands in for them on your home network. The game isn't modified: gifts arrive
+through its own Mystery Gift menu, and trades go through its own trading counter (GTS).
+
+![The Gifts page, with a gift chosen for Platinum](docs/guide/gifts.png)
+
+**New here? [GUIDE.md](GUIDE.md) shows every step, with pictures.**
+
+## What has been tried
+
+| | Real DS | Simulated DS |
+| --- | --- | --- |
+| Gifts for Diamond (English) | Works | Works |
+| Gifts for Pearl, Platinum, HeartGold, SoulSilver | Not tried | Works |
+| Gifts for Black, White, Black 2, White 2 | Not tried | Works |
+| Trading and trade evolutions | Not tried | Works |
+
+The app has been built and run on Windows only. It should build on macOS and Linux, but nobody has tried yet. If you try
+something from this list, please open an issue and say how it went.
+
+## What it does
+
+- Reads gift files: `.myg`, `.pcd`, `.pgf`, `.wc5` and `.wc5full`, single files or whole folders.
+- Shows what's inside each gift: Pokémon, level, moves, held item, trainer and the message on the card.
+- Keeps Pokémon from your game in a box on your computer, and sends them (or `.pk4` and `.pk5` files) back.
+- Evolves Pokémon that need a trade: send one out and back, and the game evolves it.
+- Has a practice delivery with a simulated DS, which needs no console and no certificate.
+- Guides you through the setup, and explains error codes and common problems.
+
+## You bring
+
+- **Gift files.** The app includes none. The guide says [where to find them](GUIDE.md#where-to-find-gift-files).
+- **A Wii certificate** (`WII_NWC_1_CERT.p12`), extracted from your own Wii. A real DS won't log in without it. Never
+  commit or share it: it holds a private key.
+
+## Run it
+
+Needs Rust, Node.js and [Tauri's system requirements](https://tauri.app/start/prerequisites/).
+
+```sh
+cd app
+npm install
+npx tauri dev      # develop
+npx tauri build    # installer for this system
+```
+
+Tests: `cargo test --workspace`. If you haven't built the page before, run `npm run build` in `app` first.
+
+On Windows, the app offers to add its own firewall rule, because Windows blocks a DS without asking. It uses TCP ports
+53, 80, 443 and 29900, and UDP ports 53 and 27900.
+
+On Linux, ports below 1024 need permission: `sudo setcap cap_net_bind_service=+ep <the app>`.
+
+## Where things are
+
+- `crates/core`: everything the DS talks to. DNS, login, gift download, trading, SSL 3.0, certificates, gift library,
+  Pokémon box.
+- `crates/fake-ds`: the pretend DS. Shares no code with `core` on purpose, so it can catch its mistakes.
+- `crates/server-cli`: the server without a window.
+- `app/src`: the interface (React). `app/src-tauri`: the desktop shell (Tauri).
+
+## How it works
+
+A DS asks a DNS server where Nintendo is. With this app as its DNS server, the answer is your computer. The app then plays
+the part of each old service: the connection test, the login, the gift server and the GTS. That includes SSL 3.0, which
+modern systems no longer offer, so `crates/core/src/ssl3.rs` implements the small part a DS needs.
+
+SSL 3.0 is broken by today's standards. It's here only to talk to a DS on your home network. The app listens only on the
+network you choose, and only while delivery is on. Don't make its ports reachable from the internet.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). Data from others is listed in [THIRD-PARTY.md](THIRD-PARTY.md), and the
+libraries and fonts in the built app in [THIRD-PARTY-LICENSES.html](THIRD-PARTY-LICENSES.html).
+
+The protocols were learnt from the work of others: PokeGiftPlus, PokeGateway, AltWFC and the pret decompilations. No code
+was copied from them.
+
+The code was written with the help of Claude, an AI assistant.
+
+This is a fan project. It isn't affiliated with or endorsed by Nintendo, Creatures Inc. or GAME FREAK. Pokémon and Pokémon
+character names are trademarks of Nintendo. No sprites, gift files, games or certificates are included.

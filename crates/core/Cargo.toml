@@ -1,0 +1,23 @@
+[package]
+name = "event-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+md-5 = "0.11"
+p12 = "0.6"
+rand = "0.10"
+rc4 = "0.2"
+rsa = { version = "0.10", features = ["encoding", "pkcs1v15"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = { version = "0.11", features = ["oid"] }
+tokio = { version = "1", features = ["net", "io-util", "rt-multi-thread", "sync", "time", "macros"] }
+
+[dev-dependencies]
+tempfile = "3"
+fake-ds = { path = "../fake-ds" }

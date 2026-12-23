@@ -1,0 +1,10 @@
+[package]
+name = "server-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+event-core = { path = "../core" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal"] }

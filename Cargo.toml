@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/fake-ds", "crates/server-cli", "app/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# RSA is painfully slow unoptimised; keep our own code quick to rebuild.
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,33 @@
+/target
+node_modules
+dist
+/release
+/app/src-tauri/gen
+
+# Never commit certificates, private keys, saves, event files or Pokémon.
+*.p12
+*.pfx
+*.key
+*.pem
+*.der
+*.crt
+*.cer
+*.sav
+*.myg
+*.pcd
+*.pgt
+*.pgf
+*.wc4
+*.wc5
+*.wc5full
+*.pk4
+*.pk5
+*.pkm
+*.ek4
+*.ek5
+*.bin
+*.nds
+
+# What the app writes when GIFTLING_FOLDER points in here.
+ds-log.txt
+settings.json
