@@ -5,7 +5,7 @@ members = ["crates/core", "crates/fake-ds", "crates/server-cli", "app/src-tauri"
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-license = "MIT"
+license = "GPL-3.0-only"
 publish = false
 
 # RSA is painfully slow unoptimised; keep our own code quick to rebuild.

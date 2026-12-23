@@ -88,7 +88,7 @@ export function Gifts({ data, code, busy, missing, progress, onPictures, onCode,
                 <p>
                   <strong>Your collection is empty.</strong> Drop gift files or a folder anywhere in this window. It takes .myg, .pcd, .pgf and .wc5full files.
                 </p>
-                <p>The DLS1-Files archive on GitHub is a good place to start: its folders tell the app which language each gift is for.</p>
+                <p>Keep the folders as they are: their names can tell the app which language each gift is for.</p>
               </>
             )}
           </div>

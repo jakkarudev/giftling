@@ -83,6 +83,20 @@ export function Help({ data, code, busy, run, open, onOpen, onTab }: Props) {
           )
         );
       })}
+      {!search.trim() && (
+        <section className="about-app">
+          <h2>About Giftling</h2>
+          <p>
+            Nintendo closed the online service for DS games on 20 May 2014. Giftling is a free fan project that preserves what stopped working with
+            it, for people who own the games.
+          </p>
+          <p>
+            It isn't affiliated with or endorsed by Nintendo, The Pokémon Company, Creatures Inc. or GAME FREAK. Their names and characters belong to
+            them. The app comes without games, gift files, sprites or certificates.
+          </p>
+          <p>Copyright (C) 2026 jakkarudev. Free software under the GNU General Public License, version 3, without any warranty.</p>
+        </section>
+      )}
     </div>
   );
 }

@@ -2,7 +2,9 @@
 
 Sends old Pokémon Mystery Gifts to your own Nintendo DS over Wi-Fi, and trades Pokémon with it, from your own computer.
 
-Nintendo's servers are gone, so this app stands in for them on your home network. The game isn't modified: gifts arrive
+Nintendo [closed the online service for DS games](https://en-americas-support.nintendo.com/app/answers/detail/a_id/6026/)
+on 20 May 2014, and these features stopped working with it. This app stands in for that service on your home network, so
+that people who own the games can still use them. The game isn't modified: gifts arrive
 through its own Mystery Gift menu, and trades go through its own trading counter (GTS).
 
 ![The Gifts page, with a gift chosen for Platinum](docs/guide/gifts.png)
@@ -72,15 +74,36 @@ SSL 3.0 is broken by today's standards. It's here only to talk to a DS on your h
 delivery is on, and only on the network you choose. On a Mac, ports 53, 80 and 443 are open on every network it's connected
 to, because macOS doesn't allow less. Don't make any of these ports reachable from the internet.
 
+## Preservation and copyright
+
+Giftling exists to preserve a part of these games that is no longer officially available. It isn't meant to compete with
+or replace anything Nintendo offers today, and it's free.
+
+**It's unofficial.** Giftling is a fan project. It isn't affiliated with, endorsed by or supported by Nintendo, The Pokémon
+Company, Creatures Inc. or GAME FREAK. Pokémon, Nintendo DS and the names of the games, characters and items are trademarks
+of their owners. They're used here only to say what the app works with.
+
+**What belongs to others isn't included.** There are no games, ROMs, saves, gift files, sprites, music, certificates or keys
+in this repository or in the app. The app doesn't change your game or help to copy one. If you ask it to, it downloads
+sprites from the PokeAPI collection to your own computer. Those pictures belong to their owners too.
+
+**What's yours to check.** Use Giftling with games and consoles you own, for yourself, at home. Please don't sell gifts or
+Pokémon you made available with it. What you may do with gift files and certificates depends on the law where you live, and
+nothing here is legal advice.
+
+**Do you own rights to something here and have a concern?** Please open an issue. It will be taken seriously and dealt with
+quickly.
+
 ## Licence
 
-The code is under the [MIT licence](LICENSE). Data from others is listed in [THIRD-PARTY.md](THIRD-PARTY.md), and the
-libraries and fonts in the built app in [THIRD-PARTY-LICENSES.html](THIRD-PARTY-LICENSES.html).
+Copyright (C) 2026 jakkarudev
+
+Giftling is free software under the [GNU General Public License, version 3](LICENSE). You may use, study, change and share it.
+If you share it or a changed version, you must do so under the same licence, with the source code. It comes without any
+warranty. The licence covers the code of this project, and nothing that belongs to Nintendo or others.
+
+Data from others is listed in [THIRD-PARTY.md](THIRD-PARTY.md), and the libraries and fonts in the built app in
+[THIRD-PARTY-LICENSES.html](THIRD-PARTY-LICENSES.html).
 
 The protocols were learnt from the work of others: PokeGiftPlus, PokeGateway, AltWFC and the pret decompilations. No code
-was copied from them.
-
-The code was written with the help of Claude, an AI assistant.
-
-This is a fan project. It isn't affiliated with or endorsed by Nintendo, Creatures Inc. or GAME FREAK. Pokémon and Pokémon
-character names are trademarks of Nintendo. No sprites, gift files, games or certificates are included.
+was copied from them. The code was written with the help of Claude, an AI assistant.

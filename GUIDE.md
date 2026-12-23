@@ -1,5 +1,8 @@
 # How to use Giftling
 
+> Giftling is an unofficial fan project that preserves a service Nintendo closed in 2014. It isn't connected to Nintendo or
+> The Pokémon Company. Use it with games you own. [More about preservation and copyright](README.md#preservation-and-copyright)
+
 This guide takes you from a freshly opened app to a gift in your game, and then to trading. The first time takes about
 15 minutes. The same steps are in the app, under **Connect your DS**, **Trade** and **Help**.
 
