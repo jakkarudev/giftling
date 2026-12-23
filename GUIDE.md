@@ -32,14 +32,19 @@ The screenshots use sample data. Paw prints stand where the app shows pictures o
 
 ## Where to find gift files
 
-The app comes without gifts, because they belong to Nintendo. Fans have kept copies of the old events in public archives:
+The app comes without gifts, because they aren't ours to share. Fans have kept copies of the old events in public archives:
 
 - [Project Pokémon's Events Gallery](https://github.com/projectpokemon/EventsGallery): event files from many years, sorted
   by generation and language.
-- [DLS1-Files](https://github.com/InternalLoss/DLS1-Files): what Nintendo's download server used to send, sorted by game
-  code, such as `ADAE` for Diamond in US English.
+- [DLS1-Files](https://github.com/InternalLoss/DLS1-Files): mostly what the official download server used to send, sorted
+  by game code, such as `ADAE` for Diamond in US English.
 
-These archives aren't part of this project, and Nintendo hasn't approved them. Check what the law allows where you live.
+These archives are run by other people, not by Giftling. Their keepers say they share the files to preserve them, but the
+files come without a licence. Most were made for official events, so the rights probably belong to the companies behind the
+games. Giftling claims no rights to them. Check what the law allows where you live.
+
+The links are here only to help you find the archives. If you own rights to these files and want a link removed, please open
+an issue.
 
 To use one:
 
