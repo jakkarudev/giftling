@@ -18,7 +18,9 @@ through its own Mystery Gift menu, and trades go through its own trading counter
 | Gifts for Diamond (English) | Works | Works |
 | Gifts for Pearl, Platinum, HeartGold, SoulSilver | Not tried | Works |
 | Gifts for Black, White, Black 2, White 2 | Not tried | Works |
-| Trading and trade evolutions | Not tried | Works |
+| Trading there and back with Diamond (English) | Works | Works |
+| A Pokémon evolving by such a trade | Not seen yet | Works |
+| Trading with the other games | Not tried | Works |
 
 The app itself has only been used on Windows. The automatic tests also run on macOS and Linux, but nobody has tried the app
 there yet. If you try something from this list, please open an issue and say how it went.
@@ -52,7 +54,7 @@ npx tauri build    # installer for this system
 Tests: `cargo test --workspace`. If you haven't built the page before, run `npm run build` in `app` first.
 
 On Windows, the app offers to add its own firewall rule, because Windows blocks a DS without asking. It uses TCP ports
-53, 80, 443 and 29900, and UDP ports 53 and 27900.
+53, 80, 443, 29900 and 29901, and UDP ports 53 and 27900.
 
 On Linux, ports below 1024 need permission: `sudo setcap cap_net_bind_service=+ep <the app>`.
 

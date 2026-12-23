@@ -69,6 +69,7 @@ export type StepKind =
   | "giftlist"
   | "download"
   | "profile"
+  | "online"
   | "tradeopen"
   | "tradesearch"
   | "tradeoffer"

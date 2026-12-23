@@ -54,6 +54,8 @@ pub enum StepKind {
     Download,
     /// The "who is online" login, with its profile number.
     Profile,
+    /// One message of that login. Only for the diary.
+    Online,
     TradeOpen,
     TradeSearch,
     /// A game's Pokémon arrived.

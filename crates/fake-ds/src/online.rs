@@ -41,8 +41,66 @@ impl FakeDs {
         self.game_code.starts_with("IR")
     }
 
-    /// Checks that the service is up, logs in on the web and then to the friends server.
+    /// The first time, a game logs in, writes a name into its profile, waits until it can read it there, and logs in
+    /// again. After that, one login is enough.
     pub fn go_online(&self, save: &mut Save) -> Result<()> {
+        if save.profile.is_none() {
+            let (mut line, profile) = self.meet(save)?;
+            if value(&profile_of(&mut line, profile)?, "lastname").is_none() {
+                let update = format!("\\updatepro\\\\sesskey\\1\\lastname\\{}\\partnerid\\11\\final\\", self.brand);
+                line.write_all(update.as_bytes()).map_err(text)?;
+            }
+            if value(&profile_of(&mut line, profile)?, "lastname").as_ref() != Some(&self.brand) {
+                return Err("the game waits forever: its name isn't in its profile".into());
+            }
+            line.write_all(b"\\logout\\\\sesskey\\1\\final\\").map_err(text)?;
+            save.profile = Some(profile);
+        }
+        let (mut line, profile) = self.meet(save)?;
+        if value(&profile_of(&mut line, profile)?, "lastname").as_ref() != Some(&self.brand) {
+            return Err("the profile belongs to another game".into());
+        }
+        line.write_all(b"\\status\\1\\sesskey\\1\\statstring\\\\locstring\\\\final\\").map_err(text)?;
+        self.sign_up()?;
+        self.look_for_friends(profile)
+    }
+
+    /// Tells the master server that this game is there to play with.
+    fn sign_up(&self) -> Result<()> {
+        let name = if self.is_gen_5() { "syachi2ds" } else { "pokemondpds" };
+        let at = SocketAddr::new(self.lookup(&format!("{name}.master.gs.nintendowifi.net"))?, self.available_port);
+        let socket = UdpSocket::bind("0.0.0.0:0").map_err(text)?;
+        socket.set_read_timeout(Some(Duration::from_secs(5))).map_err(text)?;
+        let ask = |question: Vec<u8>| -> Result<Vec<u8>> {
+            socket.send_to(&question, at).map_err(text)?;
+            let mut reply = [0u8; 256];
+            let n = socket.recv(&mut reply).map_err(|e| format!("the master server is silent: {e}"))?;
+            Ok(reply[..n].to_vec())
+        };
+        let challenge = ask([b"\x03abcdgamename\0", name.as_bytes(), b"\0\0\0\0"].concat())?;
+        if !challenge.starts_with(b"\xFE\xFD\x01abcd") || challenge.last() != Some(&0) {
+            return Err("the master server didn't ask for a proof".into());
+        }
+        match ask(b"\x01abcdproof\0".to_vec())? == b"\xFE\xFD\x0Aabcd" {
+            true => Ok(()),
+            false => Err("the master server didn't accept the proof".into()),
+        }
+    }
+
+    /// Looks up the friends in the save. Without an answer, the game gives up.
+    fn look_for_friends(&self, profile: i32) -> Result<()> {
+        let mut line = connect(SocketAddr::new(self.lookup("gpsp.gs.nintendowifi.net")?, self.search_port))?;
+        let question = format!("\\otherslist\\\\sesskey\\1\\profileid\\{profile}\\numopids\\0\\opids\\\\namespaceid\\16\\final\\");
+        line.write_all(question.as_bytes()).map_err(text)?;
+        let answer = listen(&mut line)?;
+        match answer.starts_with("\\otherslist\\") && answer.ends_with("\\oldone\\\\final\\") {
+            true => Ok(()),
+            false => Err(format!("strange list of friends: {answer}")),
+        }
+    }
+
+    /// Checks that the service is up, logs in on the web and then to the friends server.
+    fn meet(&self, save: &Save) -> Result<(TcpStream, i32)> {
         let name = if self.is_gen_5() { "syachi2ds" } else { "pokemondpds" };
         let at = SocketAddr::new(self.lookup(&format!("{name}.available.gs.nintendowifi.net"))?, self.available_port);
         let socket = UdpSocket::bind("0.0.0.0:0").map_err(text)?;
@@ -82,13 +140,7 @@ impl FakeDs {
         if save.profile.is_some_and(|known| known != profile) {
             return Err("60000: the profile number isn't the one in the save".into());
         }
-        line.write_all(format!("\\getprofile\\\\sesskey\\1\\profileid\\{profile}\\id\\2\\final\\").as_bytes()).map_err(text)?;
-        let info = listen(&mut line)?;
-        if !info.starts_with("\\pi\\") || value(&info, "profileid") != Some(profile.to_string()) {
-            return Err(format!("no profile: {info}"));
-        }
-        save.profile = Some(profile);
-        line.write_all(b"\\status\\1\\sesskey\\1\\statstring\\\\locstring\\\\final\\").map_err(text)
+        Ok((line, profile))
     }
 
     /// One question to the counter: first a token, then the question itself.
@@ -117,7 +169,7 @@ impl FakeDs {
                 *byte ^= (state >> 16) as u8;
             }
         }
-        let data = url_base64(&[&(sum ^ mask).to_be_bytes()[..], &plain].concat());
+        let data = untidy(url_base64(&[&(sum ^ mask).to_be_bytes()[..], &plain].concat()));
         let hash = hex(Sha1::digest(format!("{salt}{token}")));
         let mut answer = self.get(&format!("{path}&hash={hash}&data={data}"))?;
         if gen_5 {
@@ -233,9 +285,28 @@ impl FakeDs {
 
 pub(crate) const USER: &str = "4918075138361";
 
+/// Real games leave rubbish in the unused bits of the last letter.
+fn untidy(text: String) -> String {
+    let letters = text.trim_end_matches('=');
+    let spare = [0, 0, 15, 3][letters.len() % 4];
+    let last = letters.chars().last().unwrap_or('A');
+    const ALL: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    let changed = ALL.as_bytes()[ALL.find(last).unwrap_or(0) | spare] as char;
+    format!("{}{changed}{}", &letters[..letters.len().saturating_sub(1)], &text[letters.len()..])
+}
+
 fn url_base64(data: &[u8]) -> String {
     use base64::{engine::general_purpose::STANDARD, Engine};
     STANDARD.encode(data).replace('+', "-").replace('/', "_")
+}
+
+fn profile_of(line: &mut TcpStream, profile: i32) -> Result<String> {
+    line.write_all(format!("\\getprofile\\\\sesskey\\1\\profileid\\{profile}\\id\\2\\final\\").as_bytes()).map_err(text)?;
+    let info = listen(line)?;
+    if !info.starts_with("\\pi\\") || value(&info, "profileid") != Some(profile.to_string()) {
+        return Err(format!("no profile: {info}"));
+    }
+    Ok(info)
 }
 
 fn listen(line: &mut TcpStream) -> Result<String> {

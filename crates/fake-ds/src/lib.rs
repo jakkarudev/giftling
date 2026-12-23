@@ -30,6 +30,7 @@ pub struct FakeDs {
     pub suite: u8,
     pub available_port: u16,
     pub presence_port: u16,
+    pub search_port: u16,
     /// The part of its online name that a game makes up itself; differs between cartridges.
     pub brand: String,
 }
@@ -45,6 +46,7 @@ impl FakeDs {
             suite: 4,
             available_port: 27900,
             presence_port: 29900,
+            search_port: 29901,
             brand: "test123".into(),
         }
     }

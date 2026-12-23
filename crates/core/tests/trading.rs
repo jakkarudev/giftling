@@ -1,6 +1,6 @@
 //! Pretend DS consoles trade with the real server the way the games do.
 use event_core::trade::{Counter, Plan};
-use event_core::{cert::ServerIdentity, Config, Generation, Mon, PostOffice, Server, StepKind};
+use event_core::{cert::ServerIdentity, presence::Logins, Config, Generation, Mon, PostOffice, Server, StepKind};
 use fake_ds::{FakeDs, Save, Visit};
 use std::net::Ipv4Addr;
 use std::path::Path;
@@ -13,16 +13,19 @@ async fn with_server<T: Send + 'static>(folder: &Path, code: &str, work: impl Fn
         https_port: 0,
         available_port: 0,
         presence_port: 0,
+        search_port: 0,
         identity: Some(ServerIdentity::for_testing().unwrap()),
         ..Config::new(Ipv4Addr::LOCALHOST)
     };
     let counter = Counter::open(folder).unwrap();
-    let server = Server::start(config, PostOffice { counter: counter.clone(), ..Default::default() }).await.unwrap();
+    let logins = Logins::open(folder.join("profiles.json"));
+    let server = Server::start(config, PostOffice { counter: counter.clone(), logins, ..Default::default() }).await.unwrap();
     let ds = FakeDs {
         http_port: server.http.port(),
         https_port: server.https.unwrap().port(),
         available_port: server.available.unwrap().port(),
         presence_port: server.presence.unwrap().port(),
+        search_port: server.search.unwrap().port(),
         ..FakeDs::new(code, server.dns)
     };
     tokio::task::spawn_blocking(move || work(ds, counter)).await.unwrap()
@@ -258,6 +261,7 @@ async fn the_app_hears_about_every_step() {
         https_port: 0,
         available_port: 0,
         presence_port: 0,
+        search_port: 0,
         identity: Some(ServerIdentity::for_testing().unwrap()),
         ..Config::new(Ipv4Addr::LOCALHOST)
     };
@@ -268,6 +272,7 @@ async fn the_app_hears_about_every_step() {
         https_port: server.https.unwrap().port(),
         available_port: server.available.unwrap().port(),
         presence_port: server.presence.unwrap().port(),
+        search_port: server.search.unwrap().port(),
         ..FakeDs::new("CPUE", server.dns)
     };
     tokio::task::spawn_blocking(move || {

@@ -1,5 +1,5 @@
 //! The server without a window:
-//! server-cli <ip> <game code> <gift file> [--ports dns,http,https[,available,presence]] (--cert <pem> --key <pem> | --pretend-cert)
+//! server-cli <ip> <game code> <gift file> [--ports dns,http,https[,available,presence,search]] (--cert <pem> --key <pem> | --pretend-cert)
 use event_core::{cert::ServerIdentity, Config, GameCode, Gift, PostOffice, Server};
 
 #[tokio::main]
@@ -14,16 +14,16 @@ async fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let option = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1));
     let [ip, code, file, ..] = &args[..] else {
-        return Err("usage: server-cli <ip> <game code> <gift file> [--ports dns,http,https[,available,presence]] (--cert <pem> --key <pem> | --pretend-cert)".into());
+        return Err("usage: server-cli <ip> <game code> <gift file> [--ports dns,http,https[,available,presence,search]] (--cert <pem> --key <pem> | --pretend-cert)".into());
     };
     let read = |path: &String| std::fs::read(path).map_err(|e| format!("{path}: {e}"));
     let mut config = Config::new(ip.parse().map_err(|_| format!("{ip} isn't an IP address"))?);
     if let Some(ports) = option("--ports") {
         let p: Vec<u16> = ports.split(',').filter_map(|p| p.parse().ok()).collect();
-        let [dns, http, https, ref online @ ..] = p[..] else { return Err("--ports needs three or five numbers".into()) };
+        let [dns, http, https, ref online @ ..] = p[..] else { return Err("--ports needs three or six numbers".into()) };
         (config.dns_port, config.http_port, config.https_port) = (dns, http, https);
-        if let [available, presence] = *online {
-            (config.available_port, config.presence_port) = (available, presence);
+        if let [available, presence, search] = *online {
+            (config.available_port, config.presence_port, config.search_port) = (available, presence, search);
         }
     }
     config.identity = match (option("--cert"), option("--key")) {

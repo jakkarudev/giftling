@@ -16,9 +16,9 @@ The screenshots use sample data. Paw prints stand where the app shows pictures o
 - [Evolve a Pokémon by trading](#evolve-a-pokémon-by-trading)
 - [When something goes wrong](#when-something-goes-wrong)
 
-> **What has been tested:** gifts work on a real DS with an English copy of Diamond. Gifts for the other games, trading
-> and trade evolutions have only been tested with a simulated DS. Try those with a Pokémon you don't mind losing. Nobody
-> has tried Black, White, Black 2 or White 2 on a real DS yet, so save your game before you start.
+> **What has been tested:** gifts, and trading a Pokémon there and back, work on a real DS with an English copy of
+> Diamond. The other games have only been tried with a simulated DS, and so has the evolving itself. Save your game
+> before you start.
 
 ## What you need
 
@@ -225,6 +225,7 @@ number of the connection on your DS.
 | **51110**, or "security settings are not supported" | The network uses WPA2 or WPA3. Use one without a password, and connection 1, 2 or 3 on a DSi. |
 | **52000** | The DS got no address. Set **Auto-obtain IP Address** to **Yes** and restart the hotspot. |
 | **52100** or **20100**, or the parcel stops at **DS found** | The DS doesn't reach your computer. Click **Let my DS in**, check that delivery is on for the right network, compare the DNS numbers, and turn off any VPN. |
+| **52200** on every new try, or it stops at **Connected** | The game is stuck after an earlier failure. Turn the DS completely off and on again, then connect once more. |
 | The parcel stops at **Logged in** | Check that the certificate is added and is the right file, then turn delivery off and on. |
 | **The game says there is no gift** | Check that the game and cartridge language in the app are right, and that the gift says **Chosen**. |
 | **60000** | The cartridge was online years ago and only accepts its own number. Open your **Pal Pad** in the game, and type your 12-digit Friend Code on the **Trade** page. |

@@ -17,6 +17,7 @@ async fn server() -> Server {
         https_port: 0,
         available_port: 0,
         presence_port: 0,
+        search_port: 0,
         identity: Some(ServerIdentity::for_testing().unwrap()),
         ..Config::new(Ipv4Addr::LOCALHOST)
     };
@@ -30,6 +31,7 @@ async fn ask(server: &Server, code: &str, suite: u8) -> Result<Option<Vec<u8>>, 
         suite,
         available_port: server.available.unwrap().port(),
         presence_port: server.presence.unwrap().port(),
+        search_port: server.search.unwrap().port(),
         ..FakeDs::new(code, server.dns)
     };
     tokio::task::spawn_blocking(move || ds.receive_gift()).await.unwrap()
@@ -156,6 +158,6 @@ async fn black_and_white_receive_theirs() {
     while let Ok((_, step)) = steps.try_recv() {
         profiles += (step.kind == StepKind::Profile && step.ok) as usize;
     }
-    assert_eq!(profiles, 8);
+    assert_eq!(profiles, 16, "a cartridge that was never online logs in twice");
     assert!(server.office.shelf.offer(GameCode::parse("ADAE").unwrap(), gift).is_err());
 }

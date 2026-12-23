@@ -1,7 +1,7 @@
-//! The sockets: DNS (53), plain HTTP (80), the DS's old HTTPS (443) and the online login (27900 and 29900).
+//! The sockets: DNS (53), plain HTTP (80), the DS's old HTTPS (443) and the online login (27900, 29900 and 29901).
 use crate::cert::ServerIdentity;
 use crate::dns;
-use crate::presence::{self, Conversation, Logins};
+use crate::presence::{Board, Conversation, Logins, Search};
 use crate::ssl3::Ssl3Stream;
 use crate::wfc::{respond, PostOffice, Request, Step, StepKind};
 use std::collections::HashMap;
@@ -33,13 +33,23 @@ pub struct Config {
     pub https_port: u16,
     pub available_port: u16,
     pub presence_port: u16,
+    pub search_port: u16,
     /// Without one, only the connection test can work: the login is encrypted.
     pub identity: Option<ServerIdentity>,
 }
 
 impl Config {
     pub fn new(ip: Ipv4Addr) -> Self {
-        Config { ip, dns_port: 53, http_port: 80, https_port: 443, available_port: 27900, presence_port: 29900, identity: None }
+        Config {
+            ip,
+            dns_port: 53,
+            http_port: 80,
+            https_port: 443,
+            available_port: 27900,
+            presence_port: 29900,
+            search_port: 29901,
+            identity: None,
+        }
     }
 }
 
@@ -51,6 +61,7 @@ pub struct Server {
     pub https: Option<SocketAddr>,
     pub available: Option<SocketAddr>,
     pub presence: Option<SocketAddr>,
+    pub search: Option<SocketAddr>,
     /// What won't work although the server runs.
     pub warnings: Vec<String>,
     steps: Steps,
@@ -86,15 +97,17 @@ impl Server {
         };
         // Gifts for Diamond to SoulSilver work without these.
         let mut warnings = Vec::new();
-        let mut note = |port, e| {
+        let mut warn = |port, e| {
             warnings.push(format!("{} Trading and the games Black and White won't work.", explain(port, "online login", e)))
         };
         let (available_port, presence_port) = (config.available_port, config.presence_port);
-        let available = UdpSocket::bind((on(available_port), available_port)).await.map_err(|e| note(available_port, e)).ok();
-        let presence = TcpListener::bind((on(presence_port), presence_port)).await.map_err(|e| note(presence_port, e)).ok();
+        let available = UdpSocket::bind((on(available_port), available_port)).await.map_err(|e| warn(available_port, e)).ok();
+        let presence = TcpListener::bind((on(presence_port), presence_port)).await.map_err(|e| warn(presence_port, e)).ok();
+        let search_port = config.search_port;
+        let friends = TcpListener::bind((on(search_port), search_port)).await.map_err(|e| warn(search_port, e)).ok();
         // "Every network" isn't an address anyone can connect to.
         let address = |a: io::Result<SocketAddr>| a.map(|a| SocketAddr::from((config.ip, a.port()))).map_err(|e| e.to_string());
-        let (steps, _) = broadcast::channel(256);
+        let (steps, _) = broadcast::channel(2048);
         let mut server = Server {
             office: office.clone(),
             dns: address(udp.local_addr())?,
@@ -102,6 +115,7 @@ impl Server {
             https: https.as_ref().map(|(l, _)| address(l.local_addr())).transpose()?,
             available: available.as_ref().and_then(|s| address(s.local_addr()).ok()),
             presence: presence.as_ref().and_then(|s| address(s.local_addr()).ok()),
+            search: friends.as_ref().and_then(|s| address(s.local_addr()).ok()),
             warnings,
             steps: steps.clone(),
             _tasks: JoinSet::new(),
@@ -110,7 +124,11 @@ impl Server {
         server._tasks.spawn(serve_dns(udp, config.ip, names.clone(), steps.clone()));
         server._tasks.spawn(serve_dns_tcp(dns_tcp, config.ip));
         if let Some(socket) = available {
-            server._tasks.spawn(serve_available(socket));
+            server._tasks.spawn(serve_available(socket, steps.clone()));
+        }
+        if let Some(listener) = friends {
+            let steps = steps.clone();
+            server._tasks.spawn(serve(listener, PATIENCE, move |stream, from| search(stream, from, steps.clone())));
         }
         if let Some(listener) = presence {
             let (logins, steps) = (office.logins.clone(), steps.clone());
@@ -198,18 +216,35 @@ async fn serve_dns_tcp(listener: TcpListener, ip: Ipv4Addr) {
     }
 }
 
-async fn serve_available(socket: UdpSocket) {
-    let mut buffer = [0u8; 512];
+async fn serve_available(socket: UdpSocket, steps: Steps) {
+    let mut board = Board::default();
+    let mut buffer = [0u8; 2048];
     loop {
         match socket.recv_from(&mut buffer).await {
             Ok((n, from)) => {
-                if let Some(reply) = presence::available(&buffer[..n]) {
+                if let Some((reply, what)) = board.hear(&buffer[..n], from) {
+                    let _ = steps.send((from.ip(), note(what)));
                     let _ = socket.send_to(&reply, from).await;
                 }
             }
             Err(_) => tokio::time::sleep(Duration::from_millis(5)).await,
         }
     }
+}
+
+async fn search(mut stream: TcpStream, from: IpAddr, steps: Steps) {
+    let mut search = Search::default();
+    let mut buffer = [0u8; 2048];
+    while let Ok(n @ 1..) = stream.read(&mut buffer).await {
+        let turn = search.hear(&buffer[..n]);
+        for command in &turn.heard {
+            let _ = steps.send((from, note(command)));
+        }
+        if stream.write_all(&turn.reply).await.is_err() || turn.hang_up {
+            break;
+        }
+    }
+    let _ = stream.shutdown().await;
 }
 
 /// Takes in callers, each for a limited time.
@@ -235,6 +270,10 @@ where
     }
 }
 
+fn note(what: &str) -> Step {
+    Step { kind: StepKind::Online, ok: true, detail: what.into(), game: None }
+}
+
 async fn converse(mut stream: TcpStream, from: IpAddr, logins: Logins, steps: Steps) {
     let mut talk = Conversation::new(logins);
     let mut buffer = [0u8; 2048];
@@ -244,6 +283,9 @@ async fn converse(mut stream: TcpStream, from: IpAddr, logins: Logins, steps: St
     let mut shown = false;
     while let Ok(n @ 1..) = stream.read(&mut buffer).await {
         let turn = talk.hear(&buffer[..n]);
+        for command in &turn.heard {
+            let _ = steps.send((from, note(command)));
+        }
         if let Some(step) = turn.step.filter(|s| !s.ok || !shown) {
             shown = true;
             let _ = steps.send((from, step));
@@ -252,6 +294,7 @@ async fn converse(mut stream: TcpStream, from: IpAddr, logins: Logins, steps: St
             break;
         }
     }
+    let _ = steps.send((from, note("end")));
     if let Some(step) = talk.over() {
         let _ = steps.send((from, step));
     }

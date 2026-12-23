@@ -75,6 +75,17 @@ export const groups: { name: string; topics: Topic[] }[] = [
     name: "Reaching this app",
     topics: [
       {
+        id: "shaky",
+        title: "Trying again always fails, and the app stops at Connected",
+        codes: ["52200"],
+        why: "After a failed connection, the game can get stuck: every new try fails too, although nothing is wrong any more. Answering **Yes** when it asks to connect again doesn't help.",
+        fix: [
+          "Turn the DS **completely off** and on again. Only wait if the game says that it is saving.",
+          "Load your save and connect once more. Nothing is lost when it stops here.",
+          "If it still fails, turn the hotspot off and on again, and compare the DNS numbers in the app with those on the DS.",
+        ],
+      },
+      {
         id: "blocked",
         title: "The connection test fails and nothing moves in the app",
         codes: ["52100", "20100"],
@@ -113,7 +124,7 @@ export const groups: { name: string; topics: Topic[] }[] = [
       {
         id: "cant-turn-on",
         title: "Delivery won't turn on",
-        why: "The app needs ports 53, 80 and 443 on this computer, and 27900 and 29900 for trading and Gen 5. Another program is using one of them, or the network has changed.",
+        why: "The app needs ports 53, 80 and 443 on this computer, and 27900, 29900 and 29901 for trading and Gen 5. Another program is using one of them, or the network has changed.",
         fix: [
           "If the message says the address is gone, choose the network again.",
           "Close other web servers, DNS tools and ad blockers that run on this computer, then try again.",

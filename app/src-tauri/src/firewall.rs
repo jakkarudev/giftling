@@ -18,7 +18,7 @@ pub enum Firewall {
 
 /// What a DS connects to: protocol number (6 is TCP, 17 is UDP) and port.
 #[cfg_attr(not(windows), allow(dead_code))]
-const NEEDED: [(&str, &str); 6] = [("6", "53"), ("6", "80"), ("6", "443"), ("6", "29900"), ("17", "53"), ("17", "27900")];
+const NEEDED: [(&str, &str); 7] = [("6", "53"), ("6", "80"), ("6", "443"), ("6", "29900"), ("6", "29901"), ("17", "53"), ("17", "27900")];
 
 /// Reads rules as Windows stores them: `v2.33|Action=Allow|Active=TRUE|Dir=In|App=C:\...|Name=...|`.
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -77,7 +77,7 @@ mod system {
         let rule = "netsh advfirewall firewall";
         let add = format!(r#"{rule} add rule name="Giftling" dir=in action=allow program="{app}" remoteip=localsubnet"#);
         let command = format!(
-            r#"/S /C "{rule} delete rule name=all dir=in program="{app}" & {add} protocol=TCP localport=53,80,443,29900 & {add} protocol=UDP localport=53,27900""#
+            r#"/S /C "{rule} delete rule name=all dir=in program="{app}" & {add} protocol=TCP localport=53,80,443,29900,29901 & {add} protocol=UDP localport=53,27900""#
         );
         // The command travels in a variable, so nothing in the path can be mistaken for PowerShell.
         Command::new("powershell.exe")
@@ -126,7 +126,8 @@ mod tests {
             format!("v2.33|Action=Allow|Active=TRUE|Dir=In|Protocol={protocol}|{ports}RA4=LocalSubnet|App={app}|Name=Giftling|")
         };
         assert_eq!(judge(vec![ports(6, "53 80 443"), ports(17, "53")]), Firewall::Outdated, "the first version's rules");
-        assert_eq!(judge(vec![ports(6, "53 80 443 29900"), ports(17, "53 27900")]), Firewall::Allowed);
+        assert_eq!(judge(vec![ports(6, "53 80 443 29900"), ports(17, "53 27900")]), Firewall::Outdated, "without the friend search");
+        assert_eq!(judge(vec![ports(6, "53 80 443 29900 29901"), ports(17, "53 27900")]), Firewall::Allowed);
         assert_eq!(judge(vec![rule("Block", "TRUE", "In", app), rule("Allow", "TRUE", "In", app)]), Firewall::Blocked);
     }
 

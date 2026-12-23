@@ -5,7 +5,7 @@
 | 1 | Deliver a Gen 4 gift | Works on a real DS with English Diamond. Other games: pretend DS only. |
 | 2 | Gen 5 gifts (Black, White, Black 2, White 2) | Built. Tested with the pretend DS only. Needs someone with one of these games. |
 | 3 | Trading (GTS): send Pokémon to the DS, receive them, keep copies | Built. Tested with the pretend DS, not yet on a real one. |
-| 4 | Trade evolutions | Built, described below. Not yet on a real DS. |
+| 4 | Trade evolutions | Trading there and back works on a real DS with English Diamond; an evolution hasn't been seen there yet. |
 | 5 | More event formats: `.wc4`, `.pgt`, `.zip` | |
 | 6 | Installers for Windows, macOS and Linux | Windows builds. macOS and Linux not tried. |
 | 7 | Android app as a remote for the desktop app | |
@@ -45,7 +45,7 @@ stand-in is the other one of the two and holds an Everstone, which must be taken
 
 ## The online login
 
-Before trading, and in Gen 5 before anything at all, games log in to a second server (UDP 27900, TCP 29900) that tells
+Before trading, and in Gen 5 before anything at all, games log in to a second server (UDP 27900, TCP 29900 and 29901) that tells
 them their profile number. The save remembers the first one it got; any other number is error 60000. The app works the
 number out from what the console sends, so it is always the same. A cartridge that was online before the app existed
 needs its Friend Code typed in, which contains the number.

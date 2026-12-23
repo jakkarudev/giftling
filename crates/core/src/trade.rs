@@ -9,7 +9,8 @@ use crate::game::{Game, Generation};
 use crate::mon::{name_bytes, u16_at, u32_at, Evolution, Mon, MonView, TRADED};
 use crate::pokebox::{write_safely, Boxed, PokemonBox};
 use crate::wfc::{random_text, Response, Step, StepKind};
-use base64::{engine::general_purpose::URL_SAFE, engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+use base64::engine::{general_purpose::URL_SAFE, DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
+use base64::{alphabet, Engine};
 use chrono::{Datelike, Timelike};
 use serde::{Deserialize, Serialize};
 use sha1::{Digest, Sha1};
@@ -118,6 +119,12 @@ const SPECIES: usize = 0xEC;
 const EXCHANGED_AT: usize = 0x100;
 const PROFILE: usize = 0x108;
 
+/// Games don't clear the unused bits in the last letter, which strict readers refuse.
+const AS_GAMES_WRITE: GeneralPurpose = GeneralPurpose::new(
+    &alphabet::URL_SAFE,
+    GeneralPurposeConfig::new().with_decode_allow_trailing_bits(true).with_decode_padding_mode(DecodePaddingMode::Indifferent),
+);
+
 impl Dialect {
     fn name_at(&self) -> usize {
         if self.generation == Generation::Four { 0x10C } else { 0x110 }
@@ -131,7 +138,7 @@ impl Dialect {
 
     /// The payload of a request, if it is intact and from this player.
     fn unwrap(&self, data: &str, profile: i32) -> Option<Vec<u8>> {
-        let raw = URL_SAFE_NO_PAD.decode(data.trim_end_matches('=')).ok()?;
+        let raw = AS_GAMES_WRITE.decode(data.trim_end_matches('=')).ok()?;
         let sum = u32::from_be_bytes(raw.get(..4)?.try_into().ok()?) ^ self.mask;
         let mut body = raw[4..].to_vec();
         if self.generation == Generation::Four {
@@ -365,7 +372,10 @@ impl Counter {
             _ => return None,
         };
         let fields: HashMap<&str, &str> = query.split('&').filter_map(|f| f.split_once('=')).collect();
-        let bad = || Some((Response::failed("400 Bad Request"), None));
+        let bad = || {
+            let detail = "the game's question couldn't be read".to_string();
+            Some((Response::failed("400 Bad Request"), Some(Step { kind: StepKind::Trade, ok: false, detail, game: None })))
+        };
         let Some(profile) = fields.get("pid").and_then(|p| p.parse::<i32>().ok()) else { return bad() };
         let mut state = self.state();
 

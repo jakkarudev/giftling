@@ -309,6 +309,7 @@ async fn practice(window: AppHandle, app: State<'_, App>, code: String) -> Reply
         https_port: 0,
         available_port: 0,
         presence_port: 0,
+        search_port: 0,
         identity: Some(ServerIdentity::for_testing()?),
         ..Config::new(Ipv4Addr::LOCALHOST)
     };
@@ -321,6 +322,7 @@ async fn practice(window: AppHandle, app: State<'_, App>, code: String) -> Reply
         https_port: server.https.ok_or("The practice server didn't start.")?.port(),
         available_port: server.available.map_or(0, |a| a.port()),
         presence_port: server.presence.map_or(0, |a| a.port()),
+        search_port: server.search.map_or(0, |a| a.port()),
         ..FakeDs::new(&code, server.dns)
     };
     let gift = tauri::async_runtime::spawn_blocking(move || ds.receive_gift()).await.map_err(|e| e.to_string())??;
@@ -354,7 +356,11 @@ fn main() {
             let app = App {
                 library: Mutex::new(Library::open(folder.join("gifts"))?),
                 saved: Mutex::new(saved.unwrap_or_default()),
-                office: PostOffice { counter: Counter::open(folder.join("trades"))?, ..Default::default() },
+                office: PostOffice {
+                    counter: Counter::open(folder.join("trades"))?,
+                    logins: presence::Logins::open(folder.join("profiles.json")),
+                    ..Default::default()
+                },
                 server: AsyncMutex::new(None),
                 folder,
             };
