@@ -18,8 +18,8 @@ through its own Mystery Gift menu, and trades go through its own trading counter
 | Gifts for Black, White, Black 2, White 2 | Not tried | Works |
 | Trading and trade evolutions | Not tried | Works |
 
-The app has been built and run on Windows only. It should build on macOS and Linux, but nobody has tried yet. If you try
-something from this list, please open an issue and say how it went.
+The app itself has only been used on Windows. The automatic tests also run on macOS and Linux, but nobody has tried the app
+there yet. If you try something from this list, please open an issue and say how it went.
 
 ## What it does
 
@@ -68,8 +68,9 @@ A DS asks a DNS server where Nintendo is. With this app as its DNS server, the a
 the part of each old service: the connection test, the login, the gift server and the GTS. That includes SSL 3.0, which
 modern systems no longer offer, so `crates/core/src/ssl3.rs` implements the small part a DS needs.
 
-SSL 3.0 is broken by today's standards. It's here only to talk to a DS on your home network. The app listens only on the
-network you choose, and only while delivery is on. Don't make its ports reachable from the internet.
+SSL 3.0 is broken by today's standards. It's here only to talk to a DS on your home network. The app listens only while
+delivery is on, and only on the network you choose. On a Mac, ports 53, 80 and 443 are open on every network it's connected
+to, because macOS doesn't allow less. Don't make any of these ports reachable from the internet.
 
 ## Licence
 

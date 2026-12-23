@@ -70,14 +70,16 @@ fn explain(port: u16, what: &str, e: io::Error) -> String {
 impl Server {
     pub async fn start(config: Config, office: PostOffice) -> Result<Server, String> {
         // macOS lets a normal user open low ports only on every network at once.
-        let listen = if cfg!(target_os = "macos") { Ipv4Addr::UNSPECIFIED } else { config.ip };
+        let on = |port: u16| match port {
+            1..1024 if cfg!(target_os = "macos") => Ipv4Addr::UNSPECIFIED,
+            _ => config.ip,
+        };
         let (dns_port, http_port, https_port) = (config.dns_port, config.http_port, config.https_port);
-        let (udp, dns_tcp) = bind_dns(listen, dns_port).await.map_err(|e| explain(dns_port, "DNS", e))?;
-        let dns_address = udp.local_addr().map_err(|e| e.to_string())?;
-        let http = TcpListener::bind((listen, http_port)).await.map_err(|e| explain(http_port, "web", e))?;
+        let (udp, dns_tcp) = bind_dns(on(dns_port), dns_port).await.map_err(|e| explain(dns_port, "DNS", e))?;
+        let http = TcpListener::bind((on(http_port), http_port)).await.map_err(|e| explain(http_port, "web", e))?;
         let https = match config.identity {
             Some(id) => {
-                let l = TcpListener::bind((listen, https_port)).await.map_err(|e| explain(https_port, "login", e))?;
+                let l = TcpListener::bind((on(https_port), https_port)).await.map_err(|e| explain(https_port, "login", e))?;
                 Some((l, Arc::new(id)))
             }
             None => None,
@@ -88,17 +90,18 @@ impl Server {
             warnings.push(format!("{} Trading and the games Black and White won't work.", explain(port, "online login", e)))
         };
         let (available_port, presence_port) = (config.available_port, config.presence_port);
-        let available = UdpSocket::bind((listen, available_port)).await.map_err(|e| note(available_port, e)).ok();
-        let presence = TcpListener::bind((listen, presence_port)).await.map_err(|e| note(presence_port, e)).ok();
-        let address = |a: io::Result<SocketAddr>| a.map_err(|e| e.to_string());
+        let available = UdpSocket::bind((on(available_port), available_port)).await.map_err(|e| note(available_port, e)).ok();
+        let presence = TcpListener::bind((on(presence_port), presence_port)).await.map_err(|e| note(presence_port, e)).ok();
+        // "Every network" isn't an address anyone can connect to.
+        let address = |a: io::Result<SocketAddr>| a.map(|a| SocketAddr::from((config.ip, a.port()))).map_err(|e| e.to_string());
         let (steps, _) = broadcast::channel(256);
         let mut server = Server {
             office: office.clone(),
-            dns: dns_address,
+            dns: address(udp.local_addr())?,
             http: address(http.local_addr())?,
             https: https.as_ref().map(|(l, _)| address(l.local_addr())).transpose()?,
-            available: available.as_ref().and_then(|s| s.local_addr().ok()),
-            presence: presence.as_ref().and_then(|s| s.local_addr().ok()),
+            available: available.as_ref().and_then(|s| address(s.local_addr()).ok()),
+            presence: presence.as_ref().and_then(|s| address(s.local_addr()).ok()),
             warnings,
             steps: steps.clone(),
             _tasks: JoinSet::new(),
