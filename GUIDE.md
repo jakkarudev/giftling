@@ -229,7 +229,7 @@ number of the connection on your DS.
 | The parcel stops at **Logged in** | Check that the certificate is added and is the right file, then turn delivery off and on. |
 | **The game says there is no gift** | Check that the game and cartridge language in the app are right, and that the gift says **Chosen**. |
 | **60000** | The cartridge was online years ago and only accepts its own number. Open your **Pal Pad** in the game, and type your 12-digit Friend Code on the **Trade** page. |
-| **61002** | Trading, and everything in Black to White 2, needs two more ports. Click **Let my DS in** again. |
+| **61002** | Trading, and everything in Black to White 2, needs three more ports. Click **Let my DS in** again. |
 | The game is stuck, but music plays | Wait a full minute. If the screen doesn't say it is saving, turn the DS off and on. **Never turn it off while it is saving.** |
 
 The **Help** page in the app covers more problems. Type an error code or a few words.

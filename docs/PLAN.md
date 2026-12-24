@@ -4,7 +4,7 @@
 |---|---|---|
 | 1 | Deliver a Gen 4 gift | Works on a real DS with English Diamond. Other games: pretend DS only. |
 | 2 | Gen 5 gifts (Black, White, Black 2, White 2) | Built. Tested with the pretend DS only. Needs someone with one of these games. |
-| 3 | Trading (GTS): send Pokémon to the DS, receive them, keep copies | Built. Tested with the pretend DS, not yet on a real one. |
+| 3 | Trading (GTS): send Pokémon to the DS, receive them, keep copies | Works on a real DS with English Diamond. Other games: pretend DS only. |
 | 4 | Trade evolutions | Trading there and back works on a real DS with English Diamond; an evolution hasn't been seen there yet. |
 | 5 | More event formats: `.wc4`, `.pgt`, `.zip` | |
 | 6 | Installers for Windows, macOS and Linux | Windows builds. macOS and Linux not tried. |

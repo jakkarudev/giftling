@@ -10,7 +10,7 @@ export function Firewall({ state, busy, run }: { state: Snapshot["firewall"]; bu
       <p>
         {state === "outdated" ? (
           <>
-            <b>Windows Firewall needs an update for trading and Black and White.</b> They use two more connections than before.
+            <b>Windows Firewall needs an update for trading and Black and White.</b> They need three more connections.
           </>
         ) : (
           <b>Windows Firewall is keeping your DS out.</b>

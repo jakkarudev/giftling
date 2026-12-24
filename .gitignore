@@ -31,3 +31,8 @@ dist
 # What the app writes when GIFTLING_FOLDER points in here.
 ds-log.txt
 settings.json
+profiles.json
+trades.json
+box.json
+library.json
+/pictures/
