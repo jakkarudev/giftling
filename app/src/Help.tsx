@@ -85,6 +85,19 @@ export function Help({ data, code, busy, run, open, onOpen, onTab }: Props) {
       })}
       {!search.trim() && (
         <section className="about-app">
+          <h2>Found a problem?</h2>
+          <p>
+            Giftling has only been tested on a real DS with English copies of <b>Diamond</b> (gifts and trading) and <b>SoulSilver</b> (gifts). Every
+            other game has only been tried with a simulated DS.
+          </p>
+          <p>
+            If something goes wrong, please open an issue at <b>github.com/jakkarudev/giftling/issues</b>. Say which game, language and DS you have,
+            where it stopped, and the error code. Never attach your certificate or a save file.
+          </p>
+        </section>
+      )}
+      {!search.trim() && (
+        <section className="about-app">
           <h2>About Giftling</h2>
           <p>
             Nintendo closed the online service for DS games on 20 May 2014. Giftling is a free fan project that preserves what stopped working with

@@ -2,7 +2,7 @@
 
 | Step | What | State |
 |---|---|---|
-| 1 | Deliver a Gen 4 gift | Works on a real DS with English Diamond. Other games: pretend DS only. |
+| 1 | Deliver a Gen 4 gift | Works on a real DS with English Diamond and SoulSilver. Other games: pretend DS only. |
 | 2 | Gen 5 gifts (Black, White, Black 2, White 2) | Built. Tested with the pretend DS only. Needs someone with one of these games. |
 | 3 | Trading (GTS): send Pokémon to the DS, receive them, keep copies | Works on a real DS with English Diamond. Other games: pretend DS only. |
 | 4 | Trade evolutions | Trading there and back works on a real DS with English Diamond; an evolution hasn't been seen there yet. |
@@ -40,7 +40,7 @@ Rules:
 - A Pokémon's data is never changed: the game does the evolving.
 - A Pokémon that can't evolve this way (wrong or missing item, Everstone) isn't taken; the player takes it back.
 
-Still to see on a real DS: HeartGold and SoulSilver, all of Gen 5, and the Karrablast/Shelmet pair. For the pair, the
+Still to see on a real DS: trading with HeartGold and SoulSilver, all of Gen 5, and the Karrablast/Shelmet pair. For the pair, the
 stand-in is the other one of the two and holds an Everstone, which must be taken off before it is offered.
 
 ## The online login

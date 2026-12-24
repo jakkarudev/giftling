@@ -16,16 +16,17 @@ The screenshots use sample data. Paw prints stand where the app shows pictures o
 - [Evolve a Pokémon by trading](#evolve-a-pokémon-by-trading)
 - [When something goes wrong](#when-something-goes-wrong)
 
-> **What has been tested:** gifts, and trading a Pokémon there and back, work on a real DS with an English copy of
-> Diamond. The other games have only been tried with a simulated DS, and so has the evolving itself. Save your game
-> before you start.
+> **What has been tested:** only English copies of **Diamond** (gifts, and trading a Pokémon there and back) and
+> **SoulSilver** (gifts) on a real DS. The other games have only been tried with a simulated DS, and so has the evolving
+> itself. Save your game before you start. If something goes wrong, please
+> [open an issue](https://github.com/jakkarudev/giftling/issues).
 
 ## What you need
 
 | | |
 | --- | --- |
 | **A DS, DS Lite, DSi or DSi XL** | With Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2 or White 2. |
-| **A computer with Wi-Fi** | To run the app. The [README](README.md#run-it) explains how to build it. |
+| **A computer with Wi-Fi** | To run the app. The [README](README.md#install-it) explains how to install it. |
 | **An Android phone** | For a hotspot without a password. An old router with 2.4 GHz and no password works too. |
 | **Gift files** | `.myg` and `.pcd` for Diamond to SoulSilver; `.pgf`, `.wc5` and `.wc5full` for Black to White 2. The app has none in it: see [where to find them](#where-to-find-gift-files). |
 | **A Wii certificate** | The file `WII_NWC_1_CERT.p12`, extracted from your own Wii. It holds a private key, so never share it. |
@@ -233,5 +234,9 @@ number of the connection on your DS.
 | The game is stuck, but music plays | Wait a full minute. If the screen doesn't say it is saving, turn the DS off and on. **Never turn it off while it is saving.** |
 
 The **Help** page in the app covers more problems. Type an error code or a few words.
+
+**Still stuck?** [Open an issue on GitHub](https://github.com/jakkarudev/giftling/issues/new). Say which game, language and DS
+you have, which system your computer runs, where the parcel stopped, and the error code. Never attach your Wii certificate or
+a save file: issues are public.
 
 ![The Help page, showing the answer for error 52100](docs/guide/help.png)

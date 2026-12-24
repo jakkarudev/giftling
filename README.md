@@ -13,17 +13,21 @@ through its own Mystery Gift menu, and trades go through its own trading counter
 
 ## What has been tried
 
+**Only Diamond and SoulSilver have been tested on a real DS.** Everything else has only been tried with a simulated one, so
+expect surprises, and save your game first. If you run into a problem, please
+[open an issue](https://github.com/jakkarudev/giftling/issues).
+
 | | Real DS | Simulated DS |
 | --- | --- | --- |
-| Gifts for Diamond (English) | Works | Works |
-| Gifts for Pearl, Platinum, HeartGold, SoulSilver | Not tried | Works |
+| Gifts for Diamond and SoulSilver (English) | Works | Works |
+| Gifts for Pearl, Platinum, HeartGold | Not tried | Works |
 | Gifts for Black, White, Black 2, White 2 | Not tried | Works |
 | Trading there and back with Diamond (English) | Works | Works |
 | A Pokémon evolving by such a trade | Not seen yet | Works |
 | Trading with the other games | Not tried | Works |
 
 The app itself has only been used on Windows. The automatic tests also run on macOS and Linux, but nobody has tried the app
-there yet. If you try something from this list, please open an issue and say how it went.
+there yet. If you try something from this list, please open an issue and say how it went, even if it worked.
 
 ## What it does
 
@@ -40,7 +44,12 @@ there yet. If you try something from this list, please open an issue and say how
 - **A Wii certificate** (`WII_NWC_1_CERT.p12`), extracted from your own Wii. A real DS won't log in without it. Never
   commit or share it: it holds a private key.
 
-## Run it
+## Install it
+
+Windows: download the installer from [Releases](https://github.com/jakkarudev/giftling/releases). It isn't signed, so Windows
+may warn you about an unknown publisher. For macOS and Linux, build it yourself.
+
+## Build it
 
 Needs Rust, Node.js and [Tauri's system requirements](https://tauri.app/start/prerequisites/).
 

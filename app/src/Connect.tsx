@@ -18,6 +18,7 @@ export function Connect({ data, code, busy, run, onTab, onHelp }: Props) {
   const gift = data.gifts.find((g) => g.id === data.offers[code]);
   const game = nameOf(code);
   const gen5 = generationOf(code) === 5;
+  const tried = ["Diamond", "SoulSilver"].includes(game);
   const counter = gen5 ? "Pokémon Center" : "Poké Mart";
   const how = (steps: string[]) => detailed && <Steps of={steps} />;
   const help = (topic: string, label: string) => (
@@ -196,7 +197,7 @@ export function Connect({ data, code, busy, run, onTab, onHelp }: Props) {
             "Keep the DS on and close to the phone until the game says it has the gift.",
             "If the game says its Wi-Fi information belongs to another console, stop and read the help first. Going on erases your Pal Pad.",
           ])}
-          {gen5 && (
+          {!tried && (
             <p>
               <b>Not tried on a real game yet:</b> gifts for {game} have only been tested with a simulated DS. Save your game first.
             </p>
